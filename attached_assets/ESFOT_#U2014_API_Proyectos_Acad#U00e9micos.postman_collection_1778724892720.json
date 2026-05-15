@@ -1,0 +1,2021 @@
+{
+  "info": {
+    "_postman_id": "009194aa-70c9-4475-9080-5b8b3baac620",
+    "name": "ESFOT — API Proyectos Académicos",
+    "description": "Colección completa de endpoints del backend ESFOT EPN.\n\nVariables de entorno necesarias:\n- base_url: http://localhost:3000\n- token: (se llena después del login)\n- token_admin: (se llena después del login admin)\n- proyecto_id: (se llena después de crear un proyecto)\n- user_id: (se llena después del login)\n- comentario_id: (se llena después de agregar un comentario)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49837957",
+    "_collection_link": "https://go.postman.co/collection/49837957-009194aa-70c9-4475-9080-5b8b3baac620?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "1. Registro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Pérez\",\n  \"cedula\": \"1716238541\",\n  \"correoInstitucional\": \"luis.ochoa02@epn.edu.ec\",\n  \"contraseña\": \"Clave123!\",\n  \"rol\": \"docente\",\n  \"carrera\": \"Desarollo de software\",\n  \"semestre\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Confirmar email (token del correo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/confirm/:tokencc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "confirm",
+                ":tokencc"
+              ],
+              "variable": [
+                {
+                  "key": "tokencc",
+                  "value": "yckkvv2nao"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Login — guardar token y user_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if(d.token){ pm.collectionVariables.set('token', d.token); }",
+                  "if(d.usuario?._id){ pm.collectionVariables.set('user_id', d.usuario._id); }"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correoInstitucional\": \"luis.ochoa03@epn.edu.ec\",\n  \"contraseña\": \"NuevaClave4567@\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Ver perfil propio",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Actualizar perfil (JSON sin foto)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apellido\": \"act3Pérez López\",\n  \"carrera\": \"act3Telecomunicaciones\",\n  \"semestre\": 2,\n  \"telefono\": \"0666234567\",\n  \"github\": \"act3juanperez\",\n  \"descripcion\": \"act3Estudiante apasionado por el desarrollo web.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Actualizar perfil (form-data con foto)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "apellido",
+                  "value": "Gómez",
+                  "type": "text"
+                },
+                {
+                  "key": "carrera",
+                  "value": "desarollo de software",
+                  "type": "text"
+                },
+                {
+                  "key": "semestre",
+                  "value": "4",
+                  "type": "text",
+                  "uuid": "0e8c86dc-8e76-4262-ba79-9dd7f96b6604"
+                },
+                {
+                  "key": "telefono",
+                  "value": "0984985049",
+                  "type": "text",
+                  "uuid": "5a2a06b5-2143-40f2-b777-3d77e79a716d"
+                },
+                {
+                  "key": "descripcion",
+                  "value": "Estudiante interesado en aplicaciones móviles y bases de datos",
+                  "type": "text",
+                  "uuid": "813a8671-02c8-48a9-8306-ac2b36415682"
+                },
+                {
+                  "key": "github",
+                  "value": "https://github.com/gomezdev",
+                  "type": "text",
+                  "uuid": "24084aad-8b33-43c3-b067-b8d7140ab2fe"
+                },
+                {
+                  "key": "fotoPerfil",
+                  "type": "file",
+                  "src": [
+                    "",
+                    "32l5TGSqY/xav1.jpg"
+                  ],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8. Cambiar contraseña",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passwordactual\": \"Clave123!\",\n  \"passwordnuevo\": \"NuevaClave456@\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. Recuperar contraseña (envía email)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"correoInstitucional\": \"juan.perez@epn.edu.ec\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/recuperarpassword",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "recuperarpassword"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10. Verificar token recuperación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/recuperarpassword/:token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "recuperarpassword",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "TOKEN_DEL_CORREO"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Crear nueva contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"contraseña\": \"NuevaClave456@\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/nuevopassword/:token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "nuevopassword",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "TOKEN_DEL_CORREO"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14. Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📁 Proyectos — Públicos (landing)",
+      "item": [
+        {
+          "name": "12. Frase motivacional",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/frases",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "frases"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13. Imagen aleatoria (Unsplash)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/random-image",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "random-image"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15. Listar proyectos (aprobado+público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos?page=1&limit=10&sort=-createdAt",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt"
+                },
+                {
+                  "key": "categoria",
+                  "value": "academico",
+                  "disabled": true
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "redes",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16. Proyectos destacados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/destacados",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "destacados"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17. Buscar proyectos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/buscar?q=test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "buscar"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "academico",
+                  "disabled": true
+                },
+                {
+                  "key": "carrera",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "test"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "18. Proyectos por categoría",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/categoria/academico",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "categoria",
+                "academico"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "19. Proyectos por carrera",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/carrera/Ingenier%C3%ADa%20en%20Software",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "carrera",
+                "Ingenier%C3%ADa%20en%20Software"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20. Proyectos de un estudiante (públicos)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/estudiante/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "estudiante",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "21. Obtener proyecto por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📁 Proyectos — Usuario logueado",
+      "item": [
+        {
+          "name": "22. Mis proyectos (todos los propios)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/usuario/mis-proyectos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "usuario",
+                "mis-proyectos"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "pendiente",
+                  "disabled": true
+                },
+                {
+                  "key": "publico",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "categoria",
+                  "value": "academico",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "23. Crear proyecto (JSON sin imagen)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if(d.data?._id){ pm.collectionVariables.set('proyecto_id', d.data._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sistema de monitoreo de redes\",\n  \"descripcion\": \"Aplicación que monitorea el estado de la red usando SNMP en tiempo real y genera alertas.\",\n  \"categoria\": \"academico\",\n  \"fechaInicio\": \"2024-03-01\",\n  \"fechaFin\": \"2024-07-01\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"tecnologias\": \"Python,Flask,MongoDB\",\n  \"repositorio\": \"https://github.com/juan/proyecto\",\n  \"enlaceDemo\": \"https://demo.vercel.app\",\n  \"asignatura\": \"Redes de Computadoras\",\n  \"tags\": \"redes,snmp,python\",\n  \"nivel\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/proyectos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "24. Crear proyecto (form-data con imagen)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if(d.data?._id){ pm.collectionVariables.set('proyecto_id', d.data._id); }"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "titulo",
+                  "value": "Sistema de monitoreo de redes",
+                  "type": "text"
+                },
+                {
+                  "key": "descripcion",
+                  "value": "Aplicación que monitorea el estado de la red usando SNMP en tiempo real.",
+                  "type": "text"
+                },
+                {
+                  "key": "categoria",
+                  "value": "academico",
+                  "type": "text"
+                },
+                {
+                  "key": "fechaInicio",
+                  "value": "2024-03-01",
+                  "type": "text"
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "type": "text"
+                },
+                {
+                  "key": "tecnologias",
+                  "value": "Python,Flask,MongoDB",
+                  "type": "text"
+                },
+                {
+                  "key": "nivel",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "imagen",
+                  "type": "file",
+                  "src": [
+                    "",
+                    "kaFBM5Wg0/proyectmicrosoft-project-2010-icon.ico"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/proyectos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25. Actualizar proyecto (JSON sin imagen)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sistema de monitoreo de redes v2\",\n  \"descripcion\": \"Versión mejorada con dashboard en tiempo real usando WebSockets y gráficas interactivas.\",\n  \"tecnologias\": \"Python,Flask,MongoDB,Socket.io\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "26. Actualizar proyecto (form-data con imagen)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "titulo",
+                  "value": "Sistema de monitoreo v2",
+                  "type": "text"
+                },
+                {
+                  "key": "descripcion",
+                  "value": "Versión mejorada con dashboard en tiempo real.",
+                  "type": "text"
+                },
+                {
+                  "key": "imagen",
+                  "type": "file",
+                  "src": [
+                    "",
+                    "PVHP1EOtp/proyectWord_256x256.webp"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "27. Publicar proyecto (aprobado → publico:true)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/publicar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "publicar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "28. Despublicar proyecto (publico:false)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/despublicar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "despublicar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "29. Eliminar proyecto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "❤️ Likes y Comentarios",
+      "item": [
+        {
+          "name": "30. Dar like",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/like",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "31. Quitar like",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/like",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "32. Agregar comentario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const comentarios = d.data;",
+                  "if(comentarios?.length){ pm.collectionVariables.set('comentario_id', comentarios[comentarios.length-1]._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"texto\": \"Excelente proyecto, muy bien documentado y con una arquitectura clara.\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/comentarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "comentarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "33. Eliminar comentario",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/comentarios/{{comentario_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "comentarios",
+                "{{comentario_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👥 Colaboradores (docentes)",
+      "item": [
+        {
+          "name": "34. Listar colaboradores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/colaboradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "colaboradores"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "35. Agregar colaborador (solo docente autor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"colaboradorId\": \"ID_DEL_ESTUDIANTE\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/colaboradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "colaboradores"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "36. Eliminar colaborador (solo docente autor)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/proyectos/{{proyecto_id}}/colaboradores/:colaboradorId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "{{proyecto_id}}",
+                "colaboradores",
+                ":colaboradorId"
+              ],
+              "variable": [
+                {
+                  "key": "colaboradorId",
+                  "value": "ID_DEL_COLABORADOR"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Admin — Proyectos",
+      "item": [
+        {
+          "name": "37. Listar todos los proyectos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos?page=1&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "estado",
+                  "value": "pendiente",
+                  "disabled": true
+                },
+                {
+                  "key": "publico",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "categoria",
+                  "value": "academico",
+                  "disabled": true
+                },
+                {
+                  "key": "carrera",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "autor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "-createdAt",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "38. Listar pendientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos?estado=pendiente",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "pendiente"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "39. Listar aprobados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos?estado=aprobado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "aprobado"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "40. Listar rechazados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos?estado=rechazado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "rechazado"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "41. Buscar proyectos (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/buscar?q=redes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "buscar"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "redes"
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "publico",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "42. Proyectos destacados (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/destacados",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "destacados"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "43. Proyectos por categoría (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/categoria/academico",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "categoria",
+                "academico"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "44. Obtener proyecto por ID (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/{{proyecto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "{{proyecto_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "45. ✅ Aprobar proyecto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/{{proyecto_id}}/aprobar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "{{proyecto_id}}",
+                "aprobar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "46. ❌ Rechazar proyecto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"motivo\": \"La descripción del proyecto no cumple con los requisitos mínimos de documentación.\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/{{proyecto_id}}/rechazar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "{{proyecto_id}}",
+                "rechazar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "47. Editar proyecto (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Título corregido por admin\",\n  \"descripcion\": \"Descripción revisada y corregida por el administrador del sistema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/{{proyecto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "{{proyecto_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "48. Eliminar proyecto (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/proyectos/{{proyecto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proyectos",
+                "{{proyecto_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Admin — Usuarios",
+      "item": [
+        {
+          "name": "49. Listar todos los usuarios",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/estudiantes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "estudiantes"
+              ],
+              "query": [
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "disabled": true
+                },
+                {
+                  "key": "semestre",
+                  "value": "5",
+                  "disabled": true
+                },
+                {
+                  "key": "apellido",
+                  "value": "Pérez",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "50. Estadísticas de usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/estudiantes/estadisticas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "estudiantes",
+                "estadisticas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "51. Obtener usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/estudiantes/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "estudiantes",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "52. Eliminar usuario",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/estudiantes/:ideli",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "estudiantes",
+                ":ideli"
+              ],
+              "variable": [
+                {
+                  "key": "ideli",
+                  "value": "6a036c890f0111d44807effc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "53. Cambiar ROL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"rol\": \"docente\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/usuarios/:idc/rol",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "usuarios",
+                ":idc",
+                "rol"
+              ],
+              "variable": [
+                {
+                  "key": "idc",
+                  "value": "6a0372aaf2bcacf8b1a1f0ad"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "52. Dashboard usuario (mis stats)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/usuario",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "usuario"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "53. Dashboard admin (stats globales)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/admin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "admin"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🤖 IA",
+      "item": [
+        {
+          "name": "54. Generar título con IA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"descripcion\": \"Sistema que monitorea la calidad del aire usando sensores IoT, almacena datos en MongoDB y visualiza estadísticas en tiempo real con gráficas interactivas.\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ia/generar-titulo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ia",
+                "generar-titulo"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "💙 Donaciones",
+      "item": [
+        {
+          "name": "55. Donar a la plataforma (Stripe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethodId\": \"pm_card_visa\",\n  \"monto\": 5.00,\n  \"nombre\": \"Juan Pérez\",\n  \"mensaje\": \"Sigan adelante con este gran proyecto académico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/donaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "donaciones"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "proyecto_id",
+      "value": ""
+    },
+    {
+      "key": "comentario_id",
+      "value": ""
+    }
+  ]
+}
